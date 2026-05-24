@@ -1,0 +1,69 @@
+# Urban Road Monitor — Configuration
+# =====================================
+# Adjust these values to match your camera setup and road geometry.
+
+input_video:  "samples/intersection.mp4"
+output_video: "reports/urm_annotated.mp4"
+
+calibration_file: "calibration/camera_params.npz"
+
+# ── Frequency-domain noise filter ──────────────────────────────────
+# Higher cutoff = more detail retained; lower = smoother but blurrier
+filter_cutoff: 50
+
+# ── Background subtraction (MOG2) ──────────────────────────────────
+bg_subtractor:
+  history: 300          # frames used to model background
+  var_threshold: 25     # sensitivity (lower = more detections)
+  detect_shadows: false
+  min_contour_area: 600 # ignore tiny blobs (noise, leaves, etc.)
+  morph_kernel: 5       # morphology kernel size for blob cleanup
+
+# ── Road geometry (perspective mapping) ────────────────────────────
+road_zone:
+  # Pixel coordinates of the trapezoid in the camera view
+  src_pts:
+    - [312, 480]
+    - [620, 480]
+    - [750, 600]
+    - [180, 600]
+  # Corresponding real-world ground coords in metres
+  dst_pts_metres:
+    - [0.0,  0.0]
+    - [3.5,  0.0]
+    - [3.5, 10.0]
+    - [0.0, 10.0]
+
+# ── Velocity estimator ──────────────────────────────────────────────
+max_plausible_speed_kmh: 130   # discard readings above this
+min_displacement_px: 3         # ignore micro-movements (stationary cars)
+
+# ── Pedestrian detector (HOG+SVM) ───────────────────────────────────
+pedestrian:
+  win_stride:  [8, 8]
+  padding:     [4, 4]
+  scale:       1.05
+  nms_thresh:  0.35
+  min_height:  60          # ignore tiny detections
+
+# ── Lane monitor ─────────────────────────────────────────────────────
+# Divide the frame width into N equal lanes
+lanes:
+  count: 3
+  congestion_threshold: 4   # vehicles per lane → "congested"
+
+# ── Renderer / display ──────────────────────────────────────────────
+display:
+  show_fg_mask:        false
+  track_colour:        [0, 220, 0]    # BGR
+  ped_colour:          [0, 80, 255]   # BGR
+  text_colour:         [255, 255,  0] # BGR
+  heatmap_alpha:       0.35
+  dashboard_bg_alpha:  0.5
+
+# ── Session logger ──────────────────────────────────────────────────
+session_log:
+  output_path: "reports/session_log.json"
+
+# ── Misc ─────────────────────────────────────────────────────────────
+log_every_n_frames: 5
